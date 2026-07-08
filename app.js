@@ -1,14 +1,15 @@
 // Protótipo funcional do mecanismo — Fase 3 (ver planejamento/fases-iniciais-mvp.md)
-// Sem cadastro, sem login, sem pagamento: só o nome (local, digitado uma vez por quem ajuda) + progresso local.
+// Sem cadastro, sem login, sem pagamento, sem qualquer passo que exija ler ou escrever pra começar.
+// Ela abre o app e já está dentro do primeiro cartão — autonomia total desde o segundo 1.
 
 const app = document.getElementById("app");
 const STORAGE_KEY = "alfabetiza_estado_v1";
 
 function carregarEstado() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { nome: "", indice: 0, rodada: 1 };
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { indice: 0, rodada: 1 };
   } catch (e) {
-    return { nome: "", indice: 0, rodada: 1 };
+    return { indice: 0, rodada: 1 };
   }
 }
 function salvarEstado(estado) {
@@ -39,7 +40,7 @@ function falar(texto, onEnd) {
 }
 
 function palavraAtual(cartao) {
-  return cartao.palavra.replace("{{NOME}}", (estado.nome || "MARIA").toUpperCase());
+  return cartao.palavra;
 }
 
 function topoHtml(indiceCartao) {
@@ -49,23 +50,6 @@ function topoHtml(indiceCartao) {
       <div class="progresso"><div class="progresso-fill" style="width:${pct}%"></div></div>
       <span class="contador">${indiceCartao + 1}/${CARTOES.length}</span>
     </div>`;
-}
-
-// ---------- Tela: capturar nome (uma vez, sem cadastro formal) ----------
-function telaNome() {
-  app.innerHTML = `
-    <div class="tela-nome">
-      <div class="emoji-grande">🧑</div>
-      <p class="instrucao">Alguém pode escrever o nome dela aqui, só essa vez</p>
-      <input id="inputNome" type="text" placeholder="Nome" maxlength="16" />
-      <div><button class="botao" id="btnComecar">Começar</button></div>
-    </div>`;
-  document.getElementById("btnComecar").onclick = () => {
-    const v = document.getElementById("inputNome").value.trim();
-    estado.nome = v || "MARIA";
-    salvarEstado(estado);
-    renderCartao();
-  };
 }
 
 // ---------- Motor do cartão ----------
@@ -81,7 +65,7 @@ function telaVerOuvir(cartao) {
     ${topoHtml(estado.indice)}
     <button class="btn-imagem" id="btnImg"><span class="emoji-grande">${cartao.emoji}</span></button>
     <p class="instrucao">Toque na imagem</p>
-    <p class="subinstrucao">${cartao.historia.replace("{{NOME}}", estado.nome || "")}</p>
+    <p class="subinstrucao">${cartao.historia}</p>
   `;
   const ouvir = () => falar(palavra, () => {
     setTimeout(() => telaLer(cartao), 350);
@@ -242,4 +226,4 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
-if (!estado.nome) telaNome(); else renderCartao();
+renderCartao();

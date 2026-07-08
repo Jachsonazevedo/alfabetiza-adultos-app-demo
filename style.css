@@ -89,9 +89,4 @@ html, body {
 .feedback.positivo { color: #3B6D11; }
 .feedback.incentivo { color: #D85A30; }
 
-.tela-nome input {
-  font-size: 28px; text-align: center; padding: 14px; border-radius: 14px;
-  border: 2px solid #E8E2D2; width: 260px; margin: 20px 0;
-}
-
 .tela-fim .emoji-grande { font-size: 120px; }
