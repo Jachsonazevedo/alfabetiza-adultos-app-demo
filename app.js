@@ -84,6 +84,7 @@ function telaLer(cartao) {
       ${letras.map(l => `<span>${l}</span>`).join("")}
     </div>
     <p class="instrucao">Escute com atenção</p>
+    ${cartao.reforco ? `<p class="subinstrucao" id="reforcoTexto"></p>` : ""}
     <div>
       <button class="botao secundario" id="btnOuvirDeNovo">Ouvir de novo</button>
       <button class="botao" id="btnContinuar">Continuar</button>
@@ -98,7 +99,14 @@ function telaLer(cartao) {
       s.classList.add("ativa");
       if (i === letras.length - 1) setTimeout(() => s.classList.remove("ativa"), passo);
     }, i * passo));
-    falar(palavra);
+    if (cartao.reforco) {
+      falar(palavra, () => setTimeout(() => {
+        document.getElementById("reforcoTexto").textContent = cartao.reforco;
+        falar(cartao.reforco);
+      }, 300));
+    } else {
+      falar(palavra);
+    }
   };
   document.getElementById("btnOuvirDeNovo").onclick = destacar;
   document.getElementById("btnContinuar").onclick = () => telaTracar(cartao);
